@@ -14,18 +14,22 @@
   .status{font-size:13px;font-weight:700;padding:5px 10px;border-radius:99px}
   .status.ok{background:#065f46;color:#6ee7b7}
   .status.exp{background:#7f1d1d;color:#fca5a5}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
   .stat{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px}
+  .stat.full{grid-column:1 / -1}
   .stat small{display:block;color:#94a3b8;font-size:12px;margin-bottom:4px}
   .stat strong{font-size:16px;color:#fff}
+  .bar-bg{width:100%;height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:8px}
+  .bar-fill{height:100%;background:#3b82f6;border-radius:99px;transition:width .3s}
   .btn{display:block;width:100%;text-align:center;padding:14px 16px;border-radius:12px;border:none;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:10px}
   .btn-primary{background:#3b82f6;color:#fff}
   .btn-primary:hover{background:#2563eb}
   .btn-sec{background:#334155;color:#f8fafc}
   .btn-sec:hover{background:#475569}
   .devs{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;margin-top:14px;font-size:13px;color:#cbd5e1}
-  .dev-item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e293b}
+  .dev-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #1e293b}
   .dev-item:last-child{border-bottom:none}
+  .del-btn{background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer}
   .muted{color:#94a3b8;font-size:12px;text-align:center;margin-top:12px}
   .input-row{display:flex;gap:8px;margin-top:12px}
   input{flex:1;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:14px}
@@ -80,6 +84,17 @@ function openByKey() {
   if (val) location.search = "?key=" + encodeURIComponent(val);
 }
 
+async function removeUserDevice(encodedId) {
+  if (!confirm("Отвязать это устройство от вашей подписки?")) return;
+  const removeDeviceId = decodeURIComponent(encodedId);
+  await fetch(WORKER_URL + "/info?key=" + encodeURIComponent(key), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ removeDeviceId })
+  });
+  init();
+}
+
 async function init() {
   if (!key) {
     renderManualForm("Откройте персональную ссылку, которую вам прислал администратор, или введите свой ключ ниже:");
@@ -98,17 +113,50 @@ async function init() {
     }
 
     const isExpired = Date.now() > data.expireMs;
+    const limGb = Number(data.trafficLimitGb || 0);
+    const usedGb = (Number(data.usedBytes || 0) / 1073741824).toFixed(2);
+    const isTrafficOut = limGb > 0 && Number(usedGb) >= limGb;
+    const pct = limGb > 0 ? Math.min(100, Math.round((Number(usedGb) / limGb) * 100)) : 0;
+
     const badge = document.getElementById("statusBadge");
-    badge.className = "status " + (isExpired ? "exp" : "ok");
-    badge.textContent = isExpired ? "⛔ Истекла" : "✅ Активна";
+    if (isExpired) {
+      badge.className = "status exp";
+      badge.textContent = "⛔ Истекла";
+    } else if (isTrafficOut) {
+      badge.className = "status exp";
+      badge.textContent = "⛔ Нет трафика";
+    } else {
+      badge.className = "status ok";
+      badge.textContent = "✅ Активна";
+    }
 
     const limitText = data.maxDevices === 0
       ? data.devicesCount + " (безлимит)"
       : data.devicesCount + " из " + data.maxDevices;
 
+    const trafficBlock = limGb > 0
+      ? "<div class='stat full'>" +
+          "<div style='display:flex;justify-content:space-between;align-items:center'>" +
+            "<small style='margin:0'>Использовано трафика</small>" +
+            "<small style='margin:0;color:#cbd5e1'>" + pct + "%</small>" +
+          "</div>" +
+          "<strong style='display:block;margin-top:4px'>" + usedGb + " ГБ из " + limGb + " ГБ</strong>" +
+          "<div class='bar-bg'><div class='bar-fill' style='width:" + pct + "%;background:" + (pct >= 90 ? "#ef4444" : "#3b82f6") + "'></div></div>" +
+        "</div>"
+      : "<div class='stat full'>" +
+          "<small>Трафик (потрачено: " + usedGb + " ГБ)</small>" +
+          "<strong>Безлимит ∞</strong>" +
+        "</div>";
+
     const devsHtml = data.devices && data.devices.length
-      ? "<div class='devs'><div style='color:#94a3b8;font-size:12px;margin-bottom:4px'>Активные устройства:</div>" +
-        data.devices.map(d => "<div class='dev-item'><span>📱 " + d.label + "</span><span style='color:#94a3b8'>" + d.lastSeen + "</span></div>").join("") +
+      ? "<div class='devs'><div style='color:#94a3b8;font-size:12px;margin-bottom:4px'>Подключённые устройства:</div>" +
+        data.devices.map(d => {
+          const safeId = encodeURIComponent(d.id);
+          return "<div class='dev-item'>" +
+            "<div><div>📱 " + d.label + "</div><div style='color:#64748b;font-size:11px'>" + d.lastSeen + " МСК</div></div>" +
+            "<button class='del-btn' onclick='removeUserDevice(\"" + safeId + "\")'>✕ Удалить</button>" +
+          "</div>";
+        }).join("") +
         "</div>"
       : "<div class='devs' style='color:#94a3b8'>📱 Подписка ещё не активирована ни на одном устройстве</div>";
 
@@ -117,10 +165,10 @@ async function init() {
       "<div class='grid'>" +
         "<div class='stat'><small>Осталось времени</small><strong>" + formatLeft(data.expireMs) + "</strong></div>" +
         "<div class='stat'><small>Действует до</small><strong>" + formatExpireDate(data.expire) + "</strong></div>" +
-        "<div class='stat'><small>Устройства</small><strong>" + limitText + "</strong></div>" +
-        "<div class='stat'><small>Трафик</small><strong>Безлимит</strong></div>" +
+        "<div class='stat full'><small>Устройства</small><strong>" + limitText + "</strong></div>" +
+        trafficBlock +
       "</div>" +
-      (isExpired ? "" : "<a class='btn btn-primary' href='" + deepLink + "'>🚀 Подключить в Happ</a>") +
+      (isExpired || isTrafficOut ? "" : "<a class='btn btn-primary' href='" + deepLink + "'>🚀 Подключить в Happ</a>") +
       "<button class='btn btn-sec' onclick='copySub()'>📋 Скопировать ссылку для Happ</button>" +
       devsHtml;
 
@@ -129,11 +177,10 @@ async function init() {
       alert("Ссылка подписки скопирована! Вставьте её в Happ через «+» → Вставить из буфера обмена.");
     };
   } catch (e) {
-    // Fallback, если у пользователя провайдер блокирует запрос к workers.dev из браузера
     document.getElementById("statusBadge").className = "status ok";
     document.getElementById("statusBadge").textContent = "Подключение";
     document.getElementById("content").innerHTML =
-      "<p style='color:#cbd5e1;font-size:14px'>Нажмите кнопку ниже, чтобы добавить подписку в приложение Happ (точный остаток дней отобразится внутри самого приложения):</p>" +
+      "<p style='color:#cbd5e1;font-size:14px'>Нажмите кнопку ниже, чтобы добавить подписку в приложение Happ:</p>" +
       "<a class='btn btn-primary' href='" + deepLink + "'>🚀 Подключить в Happ</a>" +
       "<button class='btn btn-sec' onclick='navigator.clipboard.writeText(\"" + subUrl + "\");alert(\"Скопировано!\")'>📋 Скопировать ссылку для Happ</button>";
   }
