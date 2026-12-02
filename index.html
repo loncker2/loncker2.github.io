@@ -1,1 +1,22 @@
-
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Подключение LonckerVPN</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0f172a;color:#fff;text-align:center;padding:40px 16px}
+  a{display:inline-block;margin-top:20px;padding:14px 24px;background:#3b82f6;color:#fff;text-decoration:none;border-radius:10px;font-weight:700}
+</style>
+</head>
+<body>
+  <h2>🔐 LonckerVPN</h2>
+  <p>Нажмите кнопку ниже, чтобы добавить подписку в приложение Happ:</p>
+  <a id="btn" href="#">Добавить в Happ</a>
+  <script>
+    const key = new URLSearchParams(location.search).get("key") || "";
+    const deep = "happ://add/https://subscribe.loncker059.workers.dev/?key=" + encodeURIComponent(key);
+    document.getElementById("btn").href = deep;
+    if (key) location.href = deep;
+  </script>
+</body>
+</html>
