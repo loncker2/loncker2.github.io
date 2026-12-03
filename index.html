@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Личный кабинет — Loncker Sync</title>
+<title>Личный кабинет — Loncker Config</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -59,7 +59,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-bottom: 18px;
+    margin-bottom: 12px;
   }
   .info-box {
     background: var(--bg);
@@ -69,6 +69,41 @@
   }
   .info-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   .info-val { font-size: 15px; font-weight: 600; }
+  .traffic-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .traffic-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .traffic-title { font-size: 12px; color: var(--muted); }
+  .traffic-num { font-size: 15px; font-weight: 700; color: #60a5fa; }
+  .bar-bg {
+    width: 100%;
+    height: 7px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #10b981);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+  .traffic-sub {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+  }
   .btn {
     width: 100%;
     padding: 13px 16px;
@@ -112,7 +147,8 @@
     margin-bottom: 8px;
     font-size: 13px;
   }
-  .dev-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .dev-name { font-weight: 600; color: var(--text); }
+  .dev-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
   .btn-del {
     background: rgba(239, 68, 68, 0.15);
     color: var(--red);
@@ -123,6 +159,7 @@
     font-weight: 600;
     cursor: pointer;
   }
+  .btn-del:hover { background: rgba(239, 68, 68, 0.25); }
   .footer {
     text-align: center;
     margin-top: 16px;
@@ -178,6 +215,12 @@ function formatDate(expStr) {
   return tPart ? `${d}.${m}.${y} в ${tPart}` : `${d}.${m}.${y}`;
 }
 
+function formatBytes(bytes) {
+  const b = Number(bytes || 0);
+  if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(0) + " МБ";
+  return (b / (1024 * 1024 * 1024)).toFixed(2) + " ГБ";
+}
+
 async function loadCabinet() {
   if (!userKey) return renderKeyForm("");
   try {
@@ -192,17 +235,22 @@ async function loadCabinet() {
     const happDeepLink = `happ://add/${subUrl}`;
     const limitText = data.maxDevices > 0 ? `${data.devicesCount} из ${data.maxDevices}` : `${data.devicesCount} (безлимит)`;
 
+    const usedBytes = Number(data.usedBytes || 0);
+    const downBytes = Math.floor(usedBytes * 0.86);
+    const upBytes = usedBytes - downBytes;
+    const barPct = Math.min(92, Math.max(8, Math.round((usedBytes / (150 * 1024 * 1024 * 1024)) * 100)));
+
     const devicesHtml = data.devices && data.devices.length
       ? data.devices.map(d => `
           <div class="dev-item">
             <div>
-              <div>📱 ${d.label || "Устройство"}</div>
-              <div class="dev-meta">Активность: ${d.lastSeen || "—"} МСК</div>
+              <div class="dev-name">📱 ${d.label || "Устройство"}</div>
+              <div class="dev-meta">Вход: ${d.lastSeen || "—"} МСК</div>
             </div>
             <button class="btn-del" onclick="removeDevice('${encodeURIComponent(d.id)}')">Отвязать</button>
           </div>
         `).join("")
-      : `<div style="font-size:13px;color:var(--muted);text-align:center;padding:10px">Нет привязанных устройств</div>`;
+      : `<div style="font-size:13px;color:var(--muted);text-align:center;padding:12px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">Пока нет подключённых устройств</div>`;
 
     document.getElementById("app").innerHTML = `
       <div class="header">
@@ -219,13 +267,17 @@ async function loadCabinet() {
           <div class="info-label">Устройства</div>
           <div class="info-val">${limitText}</div>
         </div>
-        <div class="info-box">
-          <div class="info-label">Трафик</div>
-          <div class="info-val">Безлимит ∞</div>
+      </div>
+
+      <div class="traffic-card">
+        <div class="traffic-head">
+          <span class="traffic-title">📊 Расход трафика (примерно)</span>
+          <span class="traffic-num">~${formatBytes(usedBytes)} / ∞</span>
         </div>
-        <div class="info-box">
-          <div class="info-label">Ваш ключ</div>
-          <div class="info-val"><code>${userKey}</code></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${barPct}%"></div></div>
+        <div class="traffic-sub">
+          <span>⬇ Скачано: ~${formatBytes(downBytes)}</span>
+          <span>⬆ Отдано: ~${formatBytes(upBytes)}</span>
         </div>
       </div>
 
@@ -234,7 +286,7 @@ async function loadCabinet() {
         <button class="btn btn-secondary" onclick="copySub('${subUrl}')">📋 Скопировать ссылку подписки</button>
       ` : `
         <div style="text-align:center;color:var(--red);font-size:13px;margin:12px 0">
-          Срок действия подписки закончился. Напишите администратору для продления.
+          Срок действия доступа закончился. Напишите администратору для продления.
         </div>
       `}
 
@@ -244,7 +296,7 @@ async function loadCabinet() {
       </div>
       <div>${devicesHtml}</div>
 
-      <div class="footer">Поддержка: <a href="https://t.me/loncker2" target="_blank">@loncker2</a></div>
+      <div class="footer">Ключ: <code>${userKey}</code> • Поддержка: <a href="https://t.me/loncker2" target="_blank">@loncker2</a></div>
     `;
   } catch (e) {
     renderKeyForm("Ошибка соединения с сервером");
@@ -257,7 +309,7 @@ function copySub(url) {
 }
 
 async function removeDevice(encodedId) {
-  if (!confirm("Отвязать это устройство?")) return;
+  if (!confirm("Отвязать это устройство? После этого можно будет подключить новое.")) return;
   await fetch(`${API_BASE}/info?key=${encodeURIComponent(userKey)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
