@@ -2,191 +2,271 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LonckerVPN — Личный кабинет</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Личный кабинет — Loncker Sync</title>
 <style>
-  *{box-sizing:border-box}
-  body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:24px 16px;display:flex;justify-content:center}
-  .wrap{width:100%;max-width:460px}
-  .card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 10px 25px rgba(0,0,0,.25)}
-  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
-  .logo{font-size:20px;font-weight:800;letter-spacing:-.3px}
-  .status{font-size:13px;font-weight:700;padding:5px 10px;border-radius:99px}
-  .status.ok{background:#065f46;color:#6ee7b7}
-  .status.exp{background:#7f1d1d;color:#fca5a5}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-  .stat{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px}
-  .stat.full{grid-column:1 / -1}
-  .stat small{display:block;color:#94a3b8;font-size:12px;margin-bottom:4px}
-  .stat strong{font-size:16px;color:#fff}
-  .bar-bg{width:100%;height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:8px}
-  .bar-fill{height:100%;background:#3b82f6;border-radius:99px;transition:width .3s}
-  .btn{display:block;width:100%;text-align:center;padding:14px 16px;border-radius:12px;border:none;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:10px}
-  .btn-primary{background:#3b82f6;color:#fff}
-  .btn-primary:hover{background:#2563eb}
-  .btn-sec{background:#334155;color:#f8fafc}
-  .btn-sec:hover{background:#475569}
-  .devs{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;margin-top:14px;font-size:13px;color:#cbd5e1}
-  .dev-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #1e293b}
-  .dev-item:last-child{border-bottom:none}
-  .del-btn{background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer}
-  .muted{color:#94a3b8;font-size:12px;text-align:center;margin-top:12px}
-  .input-row{display:flex;gap:8px;margin-top:12px}
-  input{flex:1;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:14px}
+  :root {
+    --bg: #0b1120;
+    --card: #131c31;
+    --border: #23304d;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --green: #10b981;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .container {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .title { font-size: 20px; font-weight: 700; }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--green);
+  }
+  .badge.expired {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--red);
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .info-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .info-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .info-val { font-size: 15px; font-weight: 600; }
+  .btn {
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    margin-bottom: 10px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 18px 0 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .dev-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .dev-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .btn-del {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--red);
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .footer {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+  .center-msg { text-align: center; padding: 30px 10px; color: var(--muted); }
+  input.key-inp {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: #fff;
+    font-size: 15px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="card" id="mainCard">
-    <div class="top">
-      <div class="logo">🔐 LonckerVPN</div>
-      <div id="statusBadge" class="status ok">Загрузка...</div>
-    </div>
-    <div id="content">Проверяем данные подписки...</div>
-  </div>
-  <div class="muted">Поддержка: <a href="https://t.me/loncker2" style="color:#60a5fa;text-decoration:none">@loncker2</a></div>
+<div class="container" id="app">
+  <div class="center-msg">Загрузка данных...</div>
 </div>
 
 <script>
-const WORKER_URL = "https://subscribe.loncker059.workers.dev";
-const key = (new URLSearchParams(location.search).get("key") || "").trim();
+const API_BASE = "https://cloud-cfg-26.ktoty5605.workers.dev";
+const params = new URLSearchParams(location.search);
+let userKey = (params.get("key") || "").trim();
 
-function formatLeft(ms) {
-  const diff = ms - Date.now();
-  if (diff <= 0) return "Срок истёк";
-  const days = Math.floor(diff / 86400000);
-  const hours = Math.floor((diff % 86400000) / 3600000);
-  const mins = Math.floor((diff % 3600000) / 60000);
-  if (days > 0) return days + " дн. " + hours + " ч.";
-  if (hours > 0) return hours + " ч. " + mins + " мин.";
-  return mins + " мин.";
+function renderKeyForm(errorText) {
+  document.getElementById("app").innerHTML = `
+    <div class="header"><div class="title">🔐 Личный кабинет</div></div>
+    ${errorText ? `<div style="color:#ef4444;font-size:13px;margin-bottom:12px;text-align:center">${errorText}</div>` : ""}
+    <input id="manualKey" class="key-inp" placeholder="Введите ваш ключ доступа">
+    <button class="btn btn-primary" onclick="submitKey()">Открыть</button>
+    <div class="footer">Поддержка: <a href="https://t.me/loncker2" target="_blank">@loncker2</a></div>
+  `;
 }
 
-function formatExpireDate(str) {
-  const [datePart, timePart] = str.split(" ");
-  const [y, m, d] = datePart.split("-");
-  return timePart ? (d + "." + m + "." + y + " в " + timePart) : (d + "." + m + "." + y);
-}
-
-function renderManualForm(msg) {
-  document.getElementById("statusBadge").className = "status exp";
-  document.getElementById("statusBadge").textContent = "Нет ключа";
-  document.getElementById("content").innerHTML =
-    "<p style='color:#cbd5e1;font-size:14px;margin:0'>" + msg + "</p>" +
-    "<div class='input-row'>" +
-    "<input id='manualKey' placeholder='Введите ваш ключ доступа'>" +
-    "<button class='btn btn-primary' style='width:auto;margin:0' onclick='openByKey()'>Открыть</button>" +
-    "</div>";
-}
-
-function openByKey() {
+function submitKey() {
   const val = document.getElementById("manualKey").value.trim();
-  if (val) location.search = "?key=" + encodeURIComponent(val);
+  if (!val) return;
+  history.replaceState(null, "", "?key=" + encodeURIComponent(val));
+  userKey = val;
+  loadCabinet();
 }
 
-async function removeUserDevice(encodedId) {
-  if (!confirm("Отвязать это устройство от вашей подписки?")) return;
-  const removeDeviceId = decodeURIComponent(encodedId);
-  await fetch(WORKER_URL + "/info?key=" + encodeURIComponent(key), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ removeDeviceId })
-  });
-  init();
+function formatDate(expStr) {
+  const [dPart, tPart] = String(expStr).split(" ");
+  const [y, m, d] = dPart.split("-");
+  return tPart ? `${d}.${m}.${y} в ${tPart}` : `${d}.${m}.${y}`;
 }
 
-async function init() {
-  if (!key) {
-    renderManualForm("Откройте персональную ссылку, которую вам прислал администратор, или введите свой ключ ниже:");
-    return;
-  }
-
-  const subUrl = WORKER_URL + "/?key=" + encodeURIComponent(key);
-  const deepLink = "happ://add/" + subUrl;
-
+async function loadCabinet() {
+  if (!userKey) return renderKeyForm("");
   try {
-    const res = await fetch(WORKER_URL + "/info?key=" + encodeURIComponent(key) + "&t=" + Date.now());
+    const res = await fetch(`${API_BASE}/info?key=${encodeURIComponent(userKey)}&t=${Date.now()}`);
     const data = await res.json();
     if (!res.ok || data.error) {
-      renderManualForm(data.error || "Подписка не найдена или была удалена.");
-      return;
+      return renderKeyForm(data.error || "Ключ не найден");
     }
 
     const isExpired = Date.now() > data.expireMs;
-    const limGb = Number(data.trafficLimitGb || 0);
-    const usedGb = (Number(data.usedBytes || 0) / 1073741824).toFixed(2);
-    const isTrafficOut = limGb > 0 && Number(usedGb) >= limGb;
-    const pct = limGb > 0 ? Math.min(100, Math.round((Number(usedGb) / limGb) * 100)) : 0;
+    const subUrl = `${API_BASE}/?key=${encodeURIComponent(userKey)}`;
+    const happDeepLink = `happ://add/${subUrl}`;
+    const limitText = data.maxDevices > 0 ? `${data.devicesCount} из ${data.maxDevices}` : `${data.devicesCount} (безлимит)`;
 
-    const badge = document.getElementById("statusBadge");
-    if (isExpired) {
-      badge.className = "status exp";
-      badge.textContent = "⛔ Истекла";
-    } else if (isTrafficOut) {
-      badge.className = "status exp";
-      badge.textContent = "⛔ Нет трафика";
-    } else {
-      badge.className = "status ok";
-      badge.textContent = "✅ Активна";
-    }
+    const devicesHtml = data.devices && data.devices.length
+      ? data.devices.map(d => `
+          <div class="dev-item">
+            <div>
+              <div>📱 ${d.label || "Устройство"}</div>
+              <div class="dev-meta">Активность: ${d.lastSeen || "—"} МСК</div>
+            </div>
+            <button class="btn-del" onclick="removeDevice('${encodeURIComponent(d.id)}')">Отвязать</button>
+          </div>
+        `).join("")
+      : `<div style="font-size:13px;color:var(--muted);text-align:center;padding:10px">Нет привязанных устройств</div>`;
 
-    const limitText = data.maxDevices === 0
-      ? data.devicesCount + " (безлимит)"
-      : data.devicesCount + " из " + data.maxDevices;
+    document.getElementById("app").innerHTML = `
+      <div class="header">
+        <div class="title">Привет, ${data.name}</div>
+        <span class="badge ${isExpired ? "expired" : ""}">${isExpired ? "Истекла" : "Активна"}</span>
+      </div>
 
-    const trafficBlock = limGb > 0
-      ? "<div class='stat full'>" +
-          "<div style='display:flex;justify-content:space-between;align-items:center'>" +
-            "<small style='margin:0'>Использовано трафика</small>" +
-            "<small style='margin:0;color:#cbd5e1'>" + pct + "%</small>" +
-          "</div>" +
-          "<strong style='display:block;margin-top:4px'>" + usedGb + " ГБ из " + limGb + " ГБ</strong>" +
-          "<div class='bar-bg'><div class='bar-fill' style='width:" + pct + "%;background:" + (pct >= 90 ? "#ef4444" : "#3b82f6") + "'></div></div>" +
-        "</div>"
-      : "<div class='stat full'>" +
-          "<small>Трафик (потрачено: " + usedGb + " ГБ)</small>" +
-          "<strong>Безлимит ∞</strong>" +
-        "</div>";
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-label">Действует до</div>
+          <div class="info-val">${formatDate(data.expire)}</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Устройства</div>
+          <div class="info-val">${limitText}</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Трафик</div>
+          <div class="info-val">Безлимит ∞</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Ваш ключ</div>
+          <div class="info-val"><code>${userKey}</code></div>
+        </div>
+      </div>
 
-    const devsHtml = data.devices && data.devices.length
-      ? "<div class='devs'><div style='color:#94a3b8;font-size:12px;margin-bottom:4px'>Подключённые устройства:</div>" +
-        data.devices.map(d => {
-          const safeId = encodeURIComponent(d.id);
-          return "<div class='dev-item'>" +
-            "<div><div>📱 " + d.label + "</div><div style='color:#64748b;font-size:11px'>" + d.lastSeen + " МСК</div></div>" +
-            "<button class='del-btn' onclick='removeUserDevice(\"" + safeId + "\")'>✕ Удалить</button>" +
-          "</div>";
-        }).join("") +
-        "</div>"
-      : "<div class='devs' style='color:#94a3b8'>📱 Подписка ещё не активирована ни на одном устройстве</div>";
+      ${!isExpired ? `
+        <a href="${happDeepLink}" class="btn btn-primary">⚡ Добавить в Happ (в 1 клик)</a>
+        <button class="btn btn-secondary" onclick="copySub('${subUrl}')">📋 Скопировать ссылку подписки</button>
+      ` : `
+        <div style="text-align:center;color:var(--red);font-size:13px;margin:12px 0">
+          Срок действия подписки закончился. Напишите администратору для продления.
+        </div>
+      `}
 
-    document.getElementById("content").innerHTML =
-      "<div style='font-size:15px;margin-bottom:14px'>Пользователь: <strong>" + data.name + "</strong></div>" +
-      "<div class='grid'>" +
-        "<div class='stat'><small>Осталось времени</small><strong>" + formatLeft(data.expireMs) + "</strong></div>" +
-        "<div class='stat'><small>Действует до</small><strong>" + formatExpireDate(data.expire) + "</strong></div>" +
-        "<div class='stat full'><small>Устройства</small><strong>" + limitText + "</strong></div>" +
-        trafficBlock +
-      "</div>" +
-      (isExpired || isTrafficOut ? "" : "<a class='btn btn-primary' href='" + deepLink + "'>🚀 Подключить в Happ</a>") +
-      "<button class='btn btn-sec' onclick='copySub()'>📋 Скопировать ссылку для Happ</button>" +
-      devsHtml;
+      <div class="section-title">
+        <span>Привязанные устройства</span>
+        <span>${limitText}</span>
+      </div>
+      <div>${devicesHtml}</div>
 
-    window.copySub = function() {
-      navigator.clipboard.writeText(subUrl);
-      alert("Ссылка подписки скопирована! Вставьте её в Happ через «+» → Вставить из буфера обмена.");
-    };
+      <div class="footer">Поддержка: <a href="https://t.me/loncker2" target="_blank">@loncker2</a></div>
+    `;
   } catch (e) {
-    document.getElementById("statusBadge").className = "status ok";
-    document.getElementById("statusBadge").textContent = "Подключение";
-    document.getElementById("content").innerHTML =
-      "<p style='color:#cbd5e1;font-size:14px'>Нажмите кнопку ниже, чтобы добавить подписку в приложение Happ:</p>" +
-      "<a class='btn btn-primary' href='" + deepLink + "'>🚀 Подключить в Happ</a>" +
-      "<button class='btn btn-sec' onclick='navigator.clipboard.writeText(\"" + subUrl + "\");alert(\"Скопировано!\")'>📋 Скопировать ссылку для Happ</button>";
+    renderKeyForm("Ошибка соединения с сервером");
   }
 }
 
-init();
+function copySub(url) {
+  navigator.clipboard.writeText(url);
+  alert("Ссылка подписки скопирована! Вставьте её в Happ или Incy.");
+}
+
+async function removeDevice(encodedId) {
+  if (!confirm("Отвязать это устройство?")) return;
+  await fetch(`${API_BASE}/info?key=${encodeURIComponent(userKey)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ removeDeviceId: decodeURIComponent(encodedId) })
+  });
+  loadCabinet();
+}
+
+loadCabinet();
 </script>
 </body>
 </html>
