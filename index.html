@@ -84,6 +84,7 @@
   }
   .traffic-title { font-size: 12px; color: var(--muted); }
   .traffic-num { font-size: 15px; font-weight: 700; color: #60a5fa; }
+  .traffic-num.over { color: var(--red); }
   .bar-bg {
     width: 100%;
     height: 7px;
@@ -98,6 +99,7 @@
     border-radius: 999px;
     transition: width 0.4s ease;
   }
+  .bar-fill.warn { background: linear-gradient(90deg, #f59e0b, #ef4444); }
   .traffic-sub {
     display: flex;
     justify-content: space-between;
@@ -236,9 +238,19 @@ async function loadCabinet() {
     const limitText = data.maxDevices > 0 ? `${data.devicesCount} из ${data.maxDevices}` : `${data.devicesCount} (безлимит)`;
 
     const usedBytes = Number(data.usedBytes || 0);
+    const limitGb = Number(data.trafficLimitGb || 0);
+    const limitBytes = limitGb > 0 ? limitGb * 1024 * 1024 * 1024 : 0;
+    const isTrafficOver = limitBytes > 0 && usedBytes >= limitBytes;
+    const isBlocked = isExpired || isTrafficOver;
+
     const downBytes = Math.floor(usedBytes * 0.86);
     const upBytes = usedBytes - downBytes;
-    const barPct = Math.min(92, Math.max(8, Math.round((usedBytes / (150 * 1024 * 1024 * 1024)) * 100)));
+    const barPct = limitBytes > 0
+      ? Math.min(100, Math.max(4, Math.round((usedBytes / limitBytes) * 100)))
+      : Math.min(92, Math.max(8, Math.round((usedBytes / (150 * 1024 * 1024 * 1024)) * 100)));
+
+    const quotaDisplay = limitGb > 0 ? `${formatBytes(usedBytes)} / ${limitGb} ГБ` : `~${formatBytes(usedBytes)} / ∞`;
+    const badgeLabel = isExpired ? "Истекла" : (isTrafficOver ? "Лимит ГБ" : "Активна");
 
     const devicesHtml = data.devices && data.devices.length
       ? data.devices.map(d => `
@@ -255,7 +267,7 @@ async function loadCabinet() {
     document.getElementById("app").innerHTML = `
       <div class="header">
         <div class="title">Привет, ${data.name}</div>
-        <span class="badge ${isExpired ? "expired" : ""}">${isExpired ? "Истекла" : "Активна"}</span>
+        <span class="badge ${isBlocked ? "expired" : ""}">${badgeLabel}</span>
       </div>
 
       <div class="info-grid">
@@ -271,22 +283,22 @@ async function loadCabinet() {
 
       <div class="traffic-card">
         <div class="traffic-head">
-          <span class="traffic-title">📊 Расход трафика (примерно)</span>
-          <span class="traffic-num">~${formatBytes(usedBytes)} / ∞</span>
+          <span class="traffic-title">📊 Расход трафика</span>
+          <span class="traffic-num ${isTrafficOver ? "over" : ""}">${quotaDisplay}</span>
         </div>
-        <div class="bar-bg"><div class="bar-fill" style="width:${barPct}%"></div></div>
+        <div class="bar-bg"><div class="bar-fill ${barPct >= 85 && limitBytes > 0 ? "warn" : ""}" style="width:${barPct}%"></div></div>
         <div class="traffic-sub">
           <span>⬇ Скачано: ~${formatBytes(downBytes)}</span>
           <span>⬆ Отдано: ~${formatBytes(upBytes)}</span>
         </div>
       </div>
 
-      ${!isExpired ? `
+      ${!isBlocked ? `
         <a href="${happDeepLink}" class="btn btn-primary">⚡ Добавить в Happ (в 1 клик)</a>
         <button class="btn btn-secondary" onclick="copySub('${subUrl}')">📋 Скопировать ссылку подписки</button>
       ` : `
         <div style="text-align:center;color:var(--red);font-size:13px;margin:12px 0">
-          Срок действия доступа закончился. Напишите администратору для продления.
+          ${isExpired ? "Срок действия доступа закончился. Напишите администратору для продления." : "Лимит трафика исчерпан — серверы временно приостановлены до обновления квоты."}
         </div>
       `}
 
